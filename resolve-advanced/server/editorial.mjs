@@ -538,7 +538,8 @@ export function parseXMEMLEvents(xml, opts = {}) {
 
 function parseXmemlSequences(xml, opts) {
   const { XMLParser } = require('fast-xml-parser');
-  const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' });
+  // A name made of digits ("0815", a clip "0042") must stay text; every number is read with Number().
+  const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_', parseTagValue: false });
   const doc = parser.parse(xml);
   if (doc.fcpxml !== undefined) {
     throw new Error('this is an FCPXML (Final Cut Pro X) document, which is a different format from FCP7 XML and is not read here. Export an FCP7 XML, OTIO, AAF or EDL instead.');

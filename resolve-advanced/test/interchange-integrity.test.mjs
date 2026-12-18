@@ -293,6 +293,14 @@ test('an XML with its sequence inside a project is read; one with none, or FCPXM
   assert.equal((await call('convert_to_interchange', { sourcePath: two, target: 'otio', sequenceName: 'T' })).eventCount, 1);
 });
 
+test('an FCP7 XML name made of digits is read as it is written', async () => {
+  const two = file('digits.xml', xmeml(RATE(24, 'FALSE'), item('0042', 0, 24, 0), (s) => s + s.replace('<name>S<', '<name>0815<')));
+  assert.deepEqual((await call('list_sequences', { path: two })).sequences.map((s) => s.name), ['S', '0815']);
+  assert.equal((await call('convert_to_interchange', { sourcePath: two, target: 'otio', sequenceName: '0815' })).eventCount, 1);
+  const r = await call('parse_interchange', { format: 'xml', content: fs.readFileSync(two, 'utf8'), sequenceName: '0815' });
+  assert.deepEqual(r.events.map((e) => e.source), ['0042']);
+});
+
 test('an empty sequence is empty, not an error', () => {
   assert.deepEqual(parseXMEMLEvents(xmeml(RATE(24, 'FALSE'), '')), []);
 });
